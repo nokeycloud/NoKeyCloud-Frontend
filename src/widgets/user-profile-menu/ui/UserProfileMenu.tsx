@@ -6,12 +6,13 @@ import {
 import {Avatar, AvatarFallback} from "@/shared/ui/avatar";
 import {SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/shared/ui/sidebar";
 import {logoutUserApi} from "@/shared/api";
-import {setGuest, useAuth} from "@/entities/session";
-import {Settings, LogOut, ShieldUser} from "lucide-react";
+import {lockVault, setGuest, useAuth} from "@/entities/session";
+import {Lock, Settings, LogOut, ShieldUser} from "lucide-react";
 import {
     WindowsTaskman,
     Windows95Pifmgr17,
-    WindowsShutDown
+    WindowsShutDown,
+    Windows95Password
 } from "react-old-icons"
 import { toast } from "sonner";
 import {useState} from "react";
@@ -29,7 +30,7 @@ export function UserProfileMenu({ variant = "header" }: UserProfileMenuProps) {
 
     const [showSettings, setShowSettings] = useState(false);
 
-    if (auth.status !== "authenticated" || !auth.user) return null;
+    if ((auth.status !== "authenticated" && auth.status !== "locked") || !auth.user) return null;
 
     async function handleLogout() {
         try {
@@ -42,6 +43,11 @@ export function UserProfileMenu({ variant = "header" }: UserProfileMenuProps) {
             console.error("Logout failed:", err);
             toast.error("Logout failed. Please try again.");
         }
+    }
+
+    function handleLockVault() {
+        lockVault();
+        toast.success("Vault locked");
     }
 
     const initials = auth.user.username?.slice(0, 2).toUpperCase() ?? "U";
@@ -69,6 +75,16 @@ export function UserProfileMenu({ variant = "header" }: UserProfileMenuProps) {
                     }
                     Settings
                 </DropdownMenuItem>
+
+                {auth.status === "authenticated" && (
+                    <DropdownMenuItem onClick={handleLockVault}>
+                        {theme === "win69"
+                            ? <Windows95Password size={24} />
+                            : <Lock className="mr-2 h-4 w-4"/>
+                        }
+                        Lock vault
+                    </DropdownMenuItem>
+                )}
 
                 <DropdownMenuItem onClick={handleLogout}
                                   className="text-red-500 focus:text-red-500 focus:bg-red-500/10">

@@ -1,10 +1,8 @@
 import { type ActionFunctionArgs, redirect, useActionData, useNavigation, useNavigate } from "react-router";
-import {importKey, loginWithOpaque, deriveKey, decryptBytes} from "@/shared/security";
+import { loginWithOpaque, unlockMasterKeyWithSecret } from "@/shared/security";
 import { LoginForm } from "@/widgets/login-form";
 import { useEffect } from "react";
-import {refreshAuth, useAuth, setMasterKey, getAuthState} from "@/entities/session";
-import {base64ToBytes} from "@/shared/lib";
-import { fetchMasterKeyWrap } from "@/shared/api";
+import {getAuthState, refreshAuth, setMasterKey, setPreferredWrapType, useAuth} from "@/entities/session";
 
 export async function loginAction({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
@@ -17,29 +15,23 @@ export async function loginAction({ request }: ActionFunctionArgs) {
 
     try {
         await loginWithOpaque(identifier, password);
+        setPreferredWrapType("OpaquePassword");
 
-        const wrap = await fetchMasterKeyWrap("OpaquePassword");
-
-        const keySaltBytes = base64ToBytes(wrap.keySalt);
-        const encryptedMasterKeyBytes = base64ToBytes(wrap.encryptedMasterKey);
-
-        const kek = await deriveKey(password, keySaltBytes);
-
-        const rawMkBytes = await decryptBytes(kek, encryptedMasterKeyBytes);
-
-        const masterKey = await importKey(rawMkBytes);
-
+        const masterKey = await unlockMasterKeyWithSecret("OpaquePassword", password);
         setMasterKey(masterKey);
-
         await refreshAuth();
 
-        const { rootFolderId } = getAuthState();
+        const auth = getAuthState();
 
-        if (!rootFolderId) {
+        if (auth.status === "locked") {
+            return redirect("/");
+        }
+
+        if (auth.status !== "authenticated" || !auth.rootFolderId) {
             throw new Error("Failed to resolve user root directory.");
         }
 
-        return redirect(`/folder/${rootFolderId}`);
+        return redirect(`/folder/${auth.rootFolderId}`);
     } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : "Failed to sign in. Please verify your credentials.";
         return { error: { errors: { body: [errorMessage] } } };
@@ -63,6 +55,8 @@ export function LoginPage() {
         if (auth.status === "authenticated") {
             const target = auth.rootFolderId ? `/folder/${auth.rootFolderId}` : "/";
             navigate(target, { replace: true });
+        } else if (auth.status === "locked") {
+            navigate("/", { replace: true });
         }
     }, [auth.status, auth.rootFolderId, navigate]);
 
