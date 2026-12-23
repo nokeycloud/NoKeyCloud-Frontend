@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router"
 import { useAuth } from "@/entities/session"
+import { UnlockDialog } from "@/features/unlock"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/shared/ui/sidebar"
 import { AppSidebar } from "@/widgets/app-sidebar"
 import { Footer } from "@/widgets/footer"
@@ -9,6 +10,10 @@ export function SidebarLayout() {
 
     if (auth.status === "guest") {
         return <Navigate to="/login" replace />
+    }
+
+    if (auth.status === "locked") {
+        return <UnlockDialog />
     }
 
     return (
