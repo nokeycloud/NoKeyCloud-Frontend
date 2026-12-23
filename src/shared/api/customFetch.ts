@@ -71,7 +71,7 @@ export async function customFetch(
 ): Promise<Response> {
   const requestOptions: RequestInit = { ...options };
   const isAuthCall =
-    /\/api\/Authenticate\/(login|refresh|logout|register)/i.test(url);
+      /\/api\/Authenticate\/((opaque\/)?login|refresh|logout|register)/i.test(url);
 
   let response = await sendWithCsrfRetry(url, requestOptions);
 

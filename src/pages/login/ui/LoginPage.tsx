@@ -4,6 +4,7 @@ import { LoginForm } from "@/widgets/login-form";
 import { useEffect } from "react";
 import {refreshAuth, useAuth, setMasterKey, getAuthState} from "@/entities/session";
 import {base64ToBytes} from "@/shared/lib";
+import { fetchMasterKeyWrap } from "@/shared/api";
 
 export async function loginAction({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
@@ -15,10 +16,12 @@ export async function loginAction({ request }: ActionFunctionArgs) {
     }
 
     try {
-        const authData = await loginWithOpaque(identifier, password);
+        await loginWithOpaque(identifier, password);
 
-        const keySaltBytes = base64ToBytes(authData.keySalt);
-        const encryptedMasterKeyBytes = base64ToBytes(authData.encryptedMasterKey);
+        const wrap = await fetchMasterKeyWrap("OpaquePassword");
+
+        const keySaltBytes = base64ToBytes(wrap.keySalt);
+        const encryptedMasterKeyBytes = base64ToBytes(wrap.encryptedMasterKey);
 
         const kek = await deriveKey(password, keySaltBytes);
 

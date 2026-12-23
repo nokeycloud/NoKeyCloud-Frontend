@@ -10,19 +10,17 @@ export interface LoginInitResponse {
 }
 
 export interface LoginVerifyResponse {
-    rootFolderId: string;
-    encryptedMasterKey: string;
-    keySalt: string;
+    accessTokenExpiresAt: string;
 }
 
-export const loginWithOpaque = async (username: string, password: string) => {
+export const loginWithOpaque = async (username: string, password: string): Promise<LoginVerifyResponse> => {
     invalidateCsrfToken();
 
     const { clientLoginState, startLoginRequest } = opaque.client.startLogin({
         password,
     });
 
-    const initRes = await customFetch(`${backendBaseUrl}/api/Authenticate/login/init`, {
+    const initRes = await customFetch(`${backendBaseUrl}/api/Authenticate/opaque/login/init`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, email: username, startLoginRequest: startLoginRequest })
@@ -46,7 +44,7 @@ export const loginWithOpaque = async (username: string, password: string) => {
         throw new ServerIdentityMismatchError();
     }
 
-    const verifyRes = await customFetch(`${backendBaseUrl}/api/Authenticate/login/verify`, {
+    const verifyRes = await customFetch(`${backendBaseUrl}/api/Authenticate/opaque/login/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -55,7 +53,5 @@ export const loginWithOpaque = async (username: string, password: string) => {
 
     if (!verifyRes.ok) throw new Error('Invalid credentials');
 
-    const authData = (await verifyRes.json()) as LoginVerifyResponse;
-
-    return authData;
+    return (await verifyRes.json()) as LoginVerifyResponse;
 };
