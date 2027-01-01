@@ -19,11 +19,17 @@ export function AdminPanelPage() {
     useEffect(() => {
         if (auth.status === "guest") {
             navigate("/login", {replace: true});
+            return;
         }
-        if (auth.status === "authenticated" && auth.user?.isAdmin !== true) {
+
+        if (auth.status === "loading") {
+            return;
+        }
+
+        if (auth.user?.isAdmin !== true) {
             navigate("/", {replace: true});
         }
-    }, [auth.status, navigate]);
+    }, [auth.status, auth.user?.isAdmin, navigate]);
 
     return (
         <Tabs defaultValue="register-invites" orientation="vertical" className="flex-1 flex flex-col min-h-0">

@@ -48,7 +48,7 @@ export function SettingsDialog({open, onOpenChange}: SettingsDialogProps) {
         const themeToApply = newTheme as "light" | "dark" | "win69";
         setTheme(themeToApply);
 
-        if (auth.status === "authenticated") {
+        if (auth.status === "authenticated" || auth.status === "locked") {
             try {
                 const res = await customFetch(`${backendBaseUrl}/api/Users/theme`, {
                     method: "PATCH",

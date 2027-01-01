@@ -23,7 +23,7 @@ export function Header({ profileMenuSlot }: HeaderProps) {
             <div className="flex items-center gap-3">
                 {auth.status === "loading" ? (
                     <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
-                ) : auth.status === "authenticated" ? (
+                ) : auth.status === "authenticated" || auth.status === "locked" ? (
                     profileMenuSlot
                 ) : isLoginPage ? null : (
                     <Button onClick={() => navigate("/login")}>Log in</Button>
