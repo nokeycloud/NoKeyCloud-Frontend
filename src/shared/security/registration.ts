@@ -19,6 +19,7 @@ export interface RegistrationPayload {
     rootFolderEncryptedKeyBase64: string;
     argon2idParams: Argon2idParams;
     recoveryArgon2idParams: Argon2idParams;
+    trashFolderEncryptedKeyBase64: string;
 }
 
 export async function prepareRegistration(
@@ -50,6 +51,10 @@ export async function prepareRegistration(
     const exportedRootKey = await exportKey(rootFolderKey);
     const rootFolderEncryptedKey = await encryptBytes(masterKey, exportedRootKey);
 
+    const trashFolderKey = await generateAesKey();
+    const exportedTrashKey = await exportKey(trashFolderKey);
+    const trashFolderEncryptedKey = await encryptBytes(masterKey, exportedTrashKey);
+
     return {
         keySaltBase64: bytesToBase64(keySalt),
         recoverySaltBase64: bytesToBase64(recoverySalt),
@@ -59,5 +64,6 @@ export async function prepareRegistration(
         rootFolderEncryptedKeyBase64: bytesToBase64(rootFolderEncryptedKey),
         argon2idParams,
         recoveryArgon2idParams,
+        trashFolderEncryptedKeyBase64: bytesToBase64(trashFolderEncryptedKey)
     };
 }

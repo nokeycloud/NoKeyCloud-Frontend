@@ -67,7 +67,8 @@ export async function registerAction({request}: ActionFunctionArgs) {
                 recoverySalt: cryptoPayload.recoverySaltBase64,
                 recoveryArgon2idParams: cryptoPayload.recoveryArgon2idParams,
                 rootFolderKey: cryptoPayload.rootFolderEncryptedKeyBase64,
-                registerInviteCode: registerInviteCode
+                registerInviteCode: registerInviteCode,
+                trashFolderKey: cryptoPayload.trashFolderEncryptedKeyBase64
             })
         });
 

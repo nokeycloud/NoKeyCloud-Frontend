@@ -75,7 +75,8 @@ export function AdminSetupDialog({ isOpen, onComplete }: AdminSetupDialogProps) 
                     recoverySalt: cryptoPayload.recoverySaltBase64,
                     recoveryArgon2idParams: cryptoPayload.recoveryArgon2idParams,
                     rootFolderKey: cryptoPayload.rootFolderEncryptedKeyBase64,
-                    inviteCode: null
+                    inviteCode: null,
+                    trashFolderKey: cryptoPayload.trashFolderEncryptedKeyBase64
                 })
             });
 
