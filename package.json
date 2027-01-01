@@ -12,6 +12,7 @@
   "dependencies": {
     "@base-ui/react": "^1.5.0",
     "@fontsource-variable/ibm-plex-sans": "^5.2.8",
+    "@noble/hashes": "^2.5.1",
     "@serenity-kit/opaque": "^1.1.0",
     "@tailwindcss/vite": "^4.3.0",
     "@zxcvbn-ts/core": "^4.2.0",

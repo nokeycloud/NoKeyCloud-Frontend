@@ -62,7 +62,10 @@ export async function registerAction({request}: ActionFunctionArgs) {
                 registrationRecord,
                 encryptedMasterKey: cryptoPayload.encryptedMasterKeyBase64,
                 keySalt: cryptoPayload.keySaltBase64,
+                argon2idParams: cryptoPayload.argon2idParams,
                 recoveryEncryptedMasterKey: cryptoPayload.recoveryEncryptedMasterKeyBase64,
+                recoverySalt: cryptoPayload.recoverySaltBase64,
+                recoveryArgon2idParams: cryptoPayload.recoveryArgon2idParams,
                 rootFolderKey: cryptoPayload.rootFolderEncryptedKeyBase64,
                 registerInviteCode: registerInviteCode
             })
